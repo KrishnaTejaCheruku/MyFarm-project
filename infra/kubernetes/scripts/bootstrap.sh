@@ -32,7 +32,7 @@ command -v k3d >/dev/null || { echo "k3d not found -- brew install k3d"; exit 1;
 command -v helm >/dev/null || { echo "helm not found -- brew install helm"; exit 1; }
 command -v kubectl >/dev/null || { echo "kubectl not found -- brew install kubectl"; exit 1; }
 
-echo "=== 1/6: creating 3-node k3d cluster (1 server + 2 agents), flannel/kube-proxy/traefik/servicelb disabled ==="
+echo "=== 1/6: creating 3-node k3d cluster (1 server + 2 agents), flannel/traefik/servicelb disabled ==="
 k3d cluster create "${CLUSTER_NAME}" \
   --servers 1 --agents 2 \
   --k3s-arg "--flannel-backend=none@server:0" \

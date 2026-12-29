@@ -30,46 +30,19 @@ someone disabled flannel to run Cilium, but Traefik came up before
 Cilium finished deploying and never recovered -- nothing needing pod
 networking can start before the CNI itself is Ready, because until
 then there IS no pod networking. `bootstrap.sh` installs the cluster
-with flannel/kube-proxy/traefik/servicelb all disabled at creation
+with flannel/traefik/servicelb disabled at creation
 time, installs Cilium, explicitly waits on its rollout status, waits
 for all 3 nodes to report `Ready` (they can't, without a CNI), and only
 then touches Gateway API/Traefik/anything else.
 
-## The one step not yet verified live
+## Two settings to know about
 
-`k8sServiceHost=k3d-myfarm-server-0` in the Cilium Helm install --
-Cilium's agent pods need to reach the k3s API server directly (they run
-`hostNetwork: true` specifically so they can, before pod networking
-exists to reach it any other way). The reasoning this value should
-work: k3d node containers sit together on one Docker user-defined
-bridge network, where Docker's embedded DNS resolves sibling container
-names, and a `hostNetwork: true` pod uses its node container's own
-network namespace -- so it should be able to resolve
-`k3d-myfarm-server-0` the same way any other container on that Docker
-network can. This is standard Docker networking behavior, not
-Kubernetes-specific, but it hasn't been run for real yet as of this
-commit.
-
-**If `cilium`/`cilium-operator` pods sit in `CrashLoopBackOff` or
-`Error`** (`kubectl -n kube-system get pods -l k8s-app=cilium`), check
-their logs first for the actual failure
-(`kubectl -n kube-system logs -l k8s-app=cilium --tail=50`) rather than
-assuming it's this -- same "read the real evidence" rule as the AWS
-piece. If it IS an API-server-unreachable error specifically, the
-fallback is to expose the API server on a host port k3d controls
-directly instead of relying on Docker DNS:
-
-```bash
-k3d cluster create myfarm --servers 1 --agents 2 --api-port 6550 \
-  --k3s-arg "--flannel-backend=none@server:0" \
-  --k3s-arg "--disable-network-policy@server:0" \
-  --k3s-arg "--disable-kube-proxy@server:0" \
-  --k3s-arg "--disable=traefik@server:0" \
-  --k3s-arg "--disable=servicelb@server:0" \
-  --wait
-# then re-run the Cilium helm install with:
-#   --set k8sServiceHost=host.docker.internal --set k8sServicePort=6550
-```
+- `k8sServiceHost=k3d-myfarm-server-0`: Cilium's agents reach the k3s API
+  server by the node's container name, which Docker's own DNS resolves.
+  Cilium's logs confirmed the connection ("Connected to apiserver").
+- kube-proxy stays enabled. Cilium's kube-proxy replacement did not work
+  with k3s nodes running inside Docker Desktop: CoreDNS and Hubble Relay
+  timed out reaching ClusterIPs. `bootstrap.sh` explains what was tried.
 
 ## Files
 

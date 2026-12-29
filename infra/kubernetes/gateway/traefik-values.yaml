@@ -28,6 +28,6 @@ ingressRoute:
 # disabled -- see scripts/bootstrap.sh -- to avoid it fighting Cilium
 # over LB IP assignment, and Cilium's own LB-IPAM isn't set up either).
 # NodePort keeps this reachable with kubectl port-forward regardless,
-# which is the simplest thing to verify against tonight.
+# which is the simplest thing to verify against.
 service:
   type: NodePort

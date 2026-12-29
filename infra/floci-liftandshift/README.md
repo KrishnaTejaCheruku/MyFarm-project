@@ -13,8 +13,8 @@ services themselves.
 
 The MyFarm project's own Kubernetes/GitOps/observability phases (5-7) are
 still ahead. This piece stands alone: it's a real Terraform-authored,
-Floci-backed AWS deployment you can `apply`/`destroy` tonight and speak
-to directly -- security groups, EC2 launch, SSM RunCommand, the
+Floci-backed AWS deployment you can `apply`/`destroy` locally. It covers
+security groups, EC2 launch, SSM RunCommand, the
 config-management chicken-and-egg problem multi-instance deployments
 always hit.
 
@@ -132,7 +132,7 @@ infra/floci-liftandshift/
 
 ## Status: applied and verified end-to-end (2026-08-30)
 
-Real `terraform apply` on Krishna's Mac, multiple times, culminating in
+Real `terraform apply` on a Mac, multiple times, culminating in
 a real request/response chain: `curl http://localhost:<published-port>/`
 -> nginx (web01) -> Tomcat/Spring Security (app01) 302 redirect ->
 `/login` -> the actual rendered VProfile login page HTML, RabbitMQ
